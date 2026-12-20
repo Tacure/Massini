@@ -28,7 +28,7 @@ namespace Massini.Core.Entities.Extensions
                 }
 
                 // Create mask.
-                Bitfield128 mask = i_entity.in_table.TypesMask;
+                Bitmask128 mask = i_entity.in_table.TypesMask;
                 mask = mask.Combine(i_entity.in_table.Storage.GetTypeMask(typeof(T)));
 
                 // Get table.
@@ -49,7 +49,7 @@ namespace Massini.Core.Entities.Extensions
                 }
 
                 // Create mask.
-                Bitfield128 mask = i_entity.in_table.TypesMask;
+                Bitmask128 mask = i_entity.in_table.TypesMask;
                 mask = mask.Remove(i_entity.in_table.Storage.GetTypeMask(typeof(T)));
 
                 // Get table.

@@ -1,0 +1,15 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net11.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\..\Source\Libs\Massini.Libs.DOST\Massini.Libs.DOST.csproj" />
+      <ProjectReference Include="..\Samples.Common.Raylib\Samples.Common.Raylib.csproj" />
+    </ItemGroup>
+
+</Project>

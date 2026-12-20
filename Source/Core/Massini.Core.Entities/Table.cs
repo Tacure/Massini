@@ -5,7 +5,7 @@ namespace Massini.Core.Entities
 {
     public sealed class Table
     {
-        public Bitfield128 TypesMask => m_typesMask;
+        public Bitmask128 TypesMask => m_typesMask;
         public Storage Storage => m_storage;
         public HashSet<Type> Components => m_components;
         public IReadOnlyList<Entity> Entities => m_entities;
@@ -104,7 +104,7 @@ namespace Massini.Core.Entities
             return ref ((Column<T>)m_columns[typeof(T)]).Get(i_entity.in_row);
         }
 
-        internal Table(Storage i_table, HashSet<Type> i_types, Bitfield128 i_typesMask) 
+        internal Table(Storage i_table, HashSet<Type> i_types, Bitmask128 i_typesMask) 
         {
             m_storage = i_table;
             m_components = i_types;
@@ -141,7 +141,7 @@ namespace Massini.Core.Entities
         private readonly ObjectPool<Entity> m_entityPool = new(() => new Entity());
         private readonly DynamicArray<Entity> m_entities = [];
         private readonly HashSet<Type> m_components = [];
-        private readonly Bitfield128 m_typesMask = new();
+        private readonly Bitmask128 m_typesMask = new();
         private readonly Dictionary<Type, Column> m_columns = [];
         private int m_rowCount = 0;
     }

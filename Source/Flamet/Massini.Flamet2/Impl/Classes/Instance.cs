@@ -27,14 +27,15 @@ namespace Massini.Flamet2.Impl.Classes
             new VulkanSolver().Setup();
             new VmaSolver().Setup();
 
-            // Baseline API version 1.4.
-            uint apiVersion = Vk.ApiVersion0140;
+            // Get api version.
+            uint apiVersion = 0;
+            Vk.vkEnumerateInstanceVersion(&apiVersion);
 
             // Instance extensions.
             List<HeapString> extensions = [];
 
             // Instance extensions.
-            if (i_createParams.p_features.p_surface)
+            if (!i_createParams.p_features.p_headlessMode)
             {
                 extensions.Add(HeapString.CreateUTF8(Vk.VK_KHR_SURFACE));
 

@@ -3,6 +3,7 @@ using Massini.Bindings.Vulkan;
 using Massini.Flamet2.Api.Level1.Classes;
 using Massini.Flamet2.Api.Level1.Enums;
 using Massini.Flamet2.Api.Level1.Interfaces;
+using Massini.Flamet2.Impl.Structs;
 
 namespace Massini.Flamet2.Impl.Classes
 {
@@ -152,58 +153,26 @@ namespace Massini.Flamet2.Impl.Classes
 
             // Check the feature level.
             FeatureLevel level = FeatureLevel.None;
-            
-            #region Level 1
-            
-            // Level 1 requires at least Vulkan 1.4.
-            bool level1Supported = true;
-            LevelSupportCheckApiVersion(ref level1Supported, properties2.properties.apiVersion, Vk.ApiVersion0140);
 
-            // Core 1.0
-            LevelSupportCheckBool(ref level1Supported, features2.features.shaderInt64);
-            LevelSupportCheckBool(ref level1Supported, features2.features.shaderFloat64);
-            // Core 1.1
-            LevelSupportCheckBool(ref level1Supported, vulkan11Features.shaderDrawParameters);
-            // Core 1.2
-            LevelSupportCheckBool(ref level1Supported, vulkan12Features.timelineSemaphore);
-            LevelSupportCheckBool(ref level1Supported, vulkan12Features.bufferDeviceAddress);
-            // Core 1.3
-            LevelSupportCheckBool(ref level1Supported, vulkan13Features.dynamicRendering);
-            LevelSupportCheckBool(ref level1Supported, vulkan13Features.synchronization2);
-            // Core 1.4
-            LevelSupportCheckBool(ref level1Supported, vulkan14Features.pushDescriptor);
-            LevelSupportCheckBool(ref level1Supported, vulkan14Features.maintenance5);
+            AdapterLevelFeatures adapterFeatures = new AdapterLevelFeatures()
+            {
+                p_extensions = [..extensions],
+                p_ptr_properties2 = &properties2,
+                p_ptr_features2 = &features2,
+                p_ptr_vulkan11Features = &vulkan11Features,
+                p_ptr_vulkan12Features = &vulkan12Features,
+                p_ptr_vulkan13Features = &vulkan13Features,
+                p_ptr_vulkan14Features = &vulkan14Features,
+                p_ptr_extendedDynamicStateFeatures = &extendedDynamicStateFeatures,
+                p_ptr_extendedDynamicState2Features = &extendedDynamicStateFeatures2,
+                p_ptr_extendedDynamicState3Features = &extendedDynamicStateFeatures3,
+            };
             
-            // Check extensions.
-            LevelSupportCheckExtension(ref level1Supported, extensions, Vk.VK_EXT_SHADER_OBJECT);
-            LevelSupportCheckExtension(ref level1Supported, extensions, Vk.VK_EXT_EXTENDED_DYNAMIC_STATE);
-            LevelSupportCheckExtension(ref level1Supported, extensions, Vk.VK_EXT_EXTENDED_DYNAMIC_STATE_2);
-            LevelSupportCheckExtension(ref level1Supported, extensions, Vk.VK_EXT_EXTENDED_DYNAMIC_STATE_3);
-            LevelSupportCheckExtension(ref level1Supported, extensions, Vk.VK_EXT_VERTEX_INPUT_DYNAMIC_STATE);
-            LevelSupportCheckExtension(ref level1Supported, extensions, Vk.VK_EXT_DESCRIPTOR_HEAP);
-            
-            // Check extensions features.
-            LevelSupportCheckBool(ref level1Supported, extendedDynamicStateFeatures.extendedDynamicState);
-            LevelSupportCheckBool(ref level1Supported, extendedDynamicStateFeatures2.extendedDynamicState2);
-            LevelSupportCheckBool(ref level1Supported, extendedDynamicStateFeatures2.extendedDynamicState2LogicOp);
-            LevelSupportCheckBool(ref level1Supported, extendedDynamicStateFeatures2.extendedDynamicState2PatchControlPoints);
-            LevelSupportCheckBool(ref level1Supported, extendedDynamicStateFeatures3.extendedDynamicState3AlphaToCoverageEnable);
-            LevelSupportCheckBool(ref level1Supported, extendedDynamicStateFeatures3.extendedDynamicState3ColorBlendEnable);
-            LevelSupportCheckBool(ref level1Supported, extendedDynamicStateFeatures3.extendedDynamicState3ColorBlendEquation);
-            LevelSupportCheckBool(ref level1Supported, extendedDynamicStateFeatures3.extendedDynamicState3ColorWriteMask);
-            LevelSupportCheckBool(ref level1Supported, extendedDynamicStateFeatures3.extendedDynamicState3DepthClampEnable);
-            LevelSupportCheckBool(ref level1Supported, extendedDynamicStateFeatures3.extendedDynamicState3DepthClipEnable);
-            LevelSupportCheckBool(ref level1Supported, extendedDynamicStateFeatures3.extendedDynamicState3LogicOpEnable);
-            LevelSupportCheckBool(ref level1Supported, extendedDynamicStateFeatures3.extendedDynamicState3RasterizationSamples);
-            LevelSupportCheckBool(ref level1Supported, extendedDynamicStateFeatures3.extendedDynamicState3SampleMask);
-            LevelSupportCheckBool(ref level1Supported, extendedDynamicStateFeatures3.extendedDynamicState3PolygonMode);
-
-            if (level1Supported) 
+            bool level1Supported = IntSharedFuncs.CheckLevel1Support(in adapterFeatures);
+            if (level1Supported)
             {
                 level = FeatureLevel.Level1;
             }
-            
-            #endregion
             
             m_adapterInfo = new AdapterInfo
             {
@@ -213,14 +182,15 @@ namespace Massini.Flamet2.Impl.Classes
                 DeviceId = properties2.properties.deviceID,
                 VendorId = properties2.properties.vendorID,
                 AdapterType = type,
-                Features = new AdapterFeatures() 
+                AdditionalFeatures = new AdapterAdditionalFeatures() 
                 {
-                    DepthClamp = features2.features.depthClamp is 1,
-                    FillModeNonSolid = features2.features.fillModeNonSolid is 1,
-                    WideLines = features2.features.wideLines is 1,
-                    FragmentStoresAndAtomics = features2.features.fragmentStoresAndAtomics is 1,
-                    SamplerAnisotropy = features2.features.samplerAnisotropy is 1,
-                    Swapchain = extensions.Contains(Vk.VK_KHR_SWAPCHAIN),
+                    DepthClamp = features2.features.depthClamp is Vk.VK_TRUE,
+                    FillModeNonSolid = features2.features.fillModeNonSolid is Vk.VK_TRUE,
+                    WideLines = features2.features.wideLines is Vk.VK_TRUE,
+                    FragmentStoresAndAtomics = features2.features.fragmentStoresAndAtomics is Vk.VK_TRUE,
+                    SamplerAnisotropy = features2.features.samplerAnisotropy is Vk.VK_TRUE,
+                    ShaderInt64 = features2.features.shaderInt64 is Vk.VK_TRUE,
+                    ShaderFloat64 = features2.features.shaderFloat64 is Vk.VK_TRUE,
                 },
                 FeatureLevel = level,
             };

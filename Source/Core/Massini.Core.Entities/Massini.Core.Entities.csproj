@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Massini.Core.Collections\Massini.Core.Collections.csproj" />
     <ProjectReference Include="..\Massini.Core.Math\Massini.Core.Math.csproj" />
+    <ProjectReference Include="..\Massini.Core\Massini.Core.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

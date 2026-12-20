@@ -1,5 +1,6 @@
 
 using Massini.Core.Interop.Linux;
+using Massini.Core.Interop.Windows;
 using Massini.Core.Math;
 using Massini.Core.Math.Primitives;
 using Massini.Flamet2.Api;
@@ -13,7 +14,9 @@ namespace Massini.Flamet.HelloTriangle
     public static unsafe class Flamet2Test
     {
         public static void Run()
-        {   
+        {
+            Console.ReadKey();
+            
             SDL3.SDL.Init(SDL3.SDL.InitFlags.Events | SDL3.SDL.InitFlags.Video);
             nint window = SDL3.SDL.CreateWindow("Test", (int)m_viewport.Width, (int)m_viewport.Height, SDL3.SDL.WindowFlags.Resizable);
 
@@ -63,8 +66,8 @@ namespace Massini.Flamet.HelloTriangle
             m_device = FlametFactory.Initialize(new DeviceCreateParams()
             {
                 p_enableDebugMode = true,
-                p_enableSwapchain = true,
-                p_windowManager = WindowManager.X11,
+                p_headlessMode = false,
+                p_windowManager = WindowManager.Windows,
                 p_logCallback = (level, message) =>
                 {
                     if (level == LogLevel.Error)
@@ -88,16 +91,19 @@ namespace Massini.Flamet.HelloTriangle
             });
             
             uint windowProps = SDL3.SDL.GetWindowProperties(i_window);
-            XDisplay* displayPtr = (XDisplay*)SDL3.SDL.GetPointerProperty(windowProps, SDL3.SDL.Props.WindowX11DisplayPointer, 0);
-            nint windowNumber = (nint)SDL3.SDL.GetNumberProperty(windowProps, SDL3.SDL.Props.WindowX11WindowNumber, 0L);
+            //XDisplay* displayPtr = (XDisplay*)SDL3.SDL.GetPointerProperty(windowProps, SDL3.SDL.Props.WindowX11DisplayPointer, 0);
+            //nint windowNumber = (nint)SDL3.SDL.GetNumberProperty(windowProps, SDL3.SDL.Props.WindowX11WindowNumber, 0L);
 
+            HInstance* hinstancePtr = (HInstance*)SDL3.SDL.GetPointerProperty(windowProps, SDL3.SDL.Props.WindowWin32InstancePointer, 0);
+            Hwnd* hwndPtr = (Hwnd*)SDL3.SDL.GetPointerProperty(windowProps, SDL3.SDL.Props.WindowWin32HWNDPointer, 0);
+            
             m_surface = m_device.CreateSurface(new SurfaceCreateParams()
             {
-                p_next = new SurfaceXlibCreateParams()
+                p_next = new SurfaceWindowsCreateParams()
                 {
                     p_next = null,
-                    p_ptr_display = displayPtr,
-                    p_window = windowNumber,
+                    p_ptr_hinstance = hinstancePtr,
+                    p_ptr_hwnd = hwndPtr,
                 },
             });
 

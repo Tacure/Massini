@@ -7,31 +7,31 @@ namespace Massini.Core.Entities
     {
         public Query WithNone<T>()
         {
-            return new(m_storage, m_tables, m_exclude.Combine(m_storage.GetTypeMask(typeof(T))), m_includeSome);
+            return new Query(m_storage, m_tables, m_exclude.Combine(m_storage.GetTypeMask(typeof(T))), m_includeSome);
         }
 
         public Query WithNone<T1, T2>()
         {
-            Bitfield128 exclude = m_exclude;
+            Bitmask128 exclude = m_exclude;
             exclude = exclude.Combine(m_storage.GetTypeMask(typeof(T1)));
             exclude = exclude.Combine(m_storage.GetTypeMask(typeof(T2)));
-            return new(m_storage, m_tables, exclude, m_includeSome);
+            return new Query(m_storage, m_tables, exclude, m_includeSome);
         }
 
         public Query WhereHasSome<T>()
         {
-            return new(m_storage, m_tables, m_exclude, m_includeSome.Combine(m_storage.GetTypeMask(typeof(T))));
+            return new Query(m_storage, m_tables, m_exclude, m_includeSome.Combine(m_storage.GetTypeMask(typeof(T))));
         }
 
         public Query WhereHasSome<T1, T2>()
         {
-            Bitfield128 includeSome = m_includeSome;
+            Bitmask128 includeSome = m_includeSome;
             includeSome = includeSome.Combine(m_storage.GetTypeMask(typeof(T1)));
             includeSome = includeSome.Combine(m_storage.GetTypeMask(typeof(T2)));
-            return new(m_storage, m_tables, m_exclude, includeSome);
+            return new Query(m_storage, m_tables, m_exclude, includeSome);
         }
 
-        internal Query(Storage i_storage, IEnumerable<Table> i_tables, Bitfield128 i_exclude, Bitfield128 i_includeSome)
+        internal Query(Storage i_storage, IEnumerable<Table> i_tables, Bitmask128 i_exclude, Bitmask128 i_includeSome)
         {
             m_storage = i_storage;
             m_tables = i_tables;
@@ -41,15 +41,15 @@ namespace Massini.Core.Entities
 
         private readonly Storage m_storage;
         private readonly IEnumerable<Table> m_tables;
-        private readonly Bitfield128 m_exclude = Bitfield128.Zero;
-        private readonly Bitfield128 m_includeSome = Bitfield128.Zero;
+        private readonly Bitmask128 m_exclude = Bitmask128.Zero;
+        private readonly Bitmask128 m_includeSome = Bitmask128.Zero;
 
-        private readonly bool CheckTableAgainstRules(Bitfield128 i_include, Table i_table)
+        private readonly bool CheckTableAgainstRules(Bitmask128 i_include, Table i_table)
         {
             return
                 i_include.SubsetOf(i_table.TypesMask) &&
                 !m_exclude.Overlap(i_table.TypesMask) &&
-                (m_includeSome.Overlap(i_table.TypesMask) || m_includeSome.Equals(Bitfield128.Zero));
+                (m_includeSome.Overlap(i_table.TypesMask) || m_includeSome.Equals(Bitmask128.Zero));
         }
     }
 
@@ -61,7 +61,7 @@ namespace Massini.Core.Entities
 
         public readonly Query Do<T1>(ForEachTable<T1> i_action)
         {
-            Bitfield128 include = Bitfield128.Zero;
+            Bitmask128 include = Bitmask128.Zero;
             include = include.Combine(m_storage.GetTypeMask(typeof(T1)));
 
             foreach (Table table in m_tables)
@@ -79,7 +79,7 @@ namespace Massini.Core.Entities
 
         public readonly Query Do<T1, T2>(ForEachTable<T1, T2> i_action)
         {
-            Bitfield128 include = Bitfield128.Zero;
+            Bitmask128 include = Bitmask128.Zero;
             include = include.Combine(m_storage.GetTypeMask(typeof(T1)));
             include = include.Combine(m_storage.GetTypeMask(typeof(T2)));
 
@@ -103,7 +103,7 @@ namespace Massini.Core.Entities
 
         public readonly Query Do<TParams, T1>(in TParams i_params, ForEachTableWithParams<TParams, T1> i_action)
         {
-            Bitfield128 include = Bitfield128.Zero;
+            Bitmask128 include = Bitmask128.Zero;
             include = include.Combine(m_storage.GetTypeMask(typeof(T1)));
 
             foreach (Table table in m_tables)
@@ -121,7 +121,7 @@ namespace Massini.Core.Entities
 
         public readonly Query Do<TParams, T1, T2>(in TParams i_params, ForEachTableWithParams<TParams, T1, T2> i_action)
         {
-            Bitfield128 include = Bitfield128.Zero;
+            Bitmask128 include = Bitmask128.Zero;
             include = include.Combine(m_storage.GetTypeMask(typeof(T1)));
             include = include.Combine(m_storage.GetTypeMask(typeof(T2)));
 
@@ -148,7 +148,7 @@ namespace Massini.Core.Entities
 
         public readonly IEnumerable<TResult> Compute<T1, TResult>(ForEachTableWithResult<T1, TResult> i_action)
         {
-            Bitfield128 include = Bitfield128.Zero;
+            Bitmask128 include = Bitmask128.Zero;
             include = include.Combine(m_storage.GetTypeMask(typeof(T1)));
 
             foreach (Table table in m_tables)
@@ -164,7 +164,7 @@ namespace Massini.Core.Entities
 
         public readonly IEnumerable<TResult> Compute<T1, T2, TResult>(ForEachTableWithResult<T1, T2, TResult> i_action)
         {
-            Bitfield128 include = Bitfield128.Zero;
+            Bitmask128 include = Bitmask128.Zero;
             include = include.Combine(m_storage.GetTypeMask(typeof(T1)));
             include = include.Combine(m_storage.GetTypeMask(typeof(T2)));
 
@@ -186,7 +186,7 @@ namespace Massini.Core.Entities
 
         public readonly IEnumerable<TResult> Compute<TParams, T1, TResult>(TParams i_params, ForEachTableWithResultAndParams<TParams, T1, TResult> i_action)
         {
-            Bitfield128 include = Bitfield128.Zero;
+            Bitmask128 include = Bitmask128.Zero;
             include = include.Combine(m_storage.GetTypeMask(typeof(T1)));
 
             foreach (Table table in m_tables)
@@ -202,7 +202,7 @@ namespace Massini.Core.Entities
 
         public readonly IEnumerable<TResult> Compute<TParams, T1, T2, TResult>(TParams i_params, ForEachTableWithResultAndParams<TParams, T1, T2, TResult> i_action)
         {
-            Bitfield128 include = Bitfield128.Zero;
+            Bitmask128 include = Bitmask128.Zero;
             include = include.Combine(m_storage.GetTypeMask(typeof(T1)));
             include = include.Combine(m_storage.GetTypeMask(typeof(T2)));
 
@@ -227,7 +227,7 @@ namespace Massini.Core.Entities
 
         public async Task DoAsync<T1>(ForEachSpanAsync<T1> i_action, int i_maxParallelism = 2)
         {
-            Bitfield128 include = Bitfield128.Zero;
+            Bitmask128 include = Bitmask128.Zero;
             include = include.Combine(m_storage.GetTypeMask(typeof(T1)));
 
             foreach (Table table in m_tables)
@@ -246,7 +246,7 @@ namespace Massini.Core.Entities
 
         public async Task DoAsync<T1, T2>(ForEachSpanAsync<T1, T2> i_action, int i_maxParallelism = 2)
         {
-            Bitfield128 include = Bitfield128.Zero;
+            Bitmask128 include = Bitmask128.Zero;
             include = include.Combine(m_storage.GetTypeMask(typeof(T1)));
             include = include.Combine(m_storage.GetTypeMask(typeof(T2)));
 
@@ -271,7 +271,7 @@ namespace Massini.Core.Entities
 
         public async Task DoAsync<TParams, T1>(TParams i_params, ForEachSpanWithParamsAsync<TParams, T1> i_action, int i_maxParallelism = 2)
         {
-            Bitfield128 include = Bitfield128.Zero;
+            Bitmask128 include = Bitmask128.Zero;
             include = include.Combine(m_storage.GetTypeMask(typeof(T1)));
 
             foreach (Table table in m_tables)
@@ -329,7 +329,7 @@ namespace Massini.Core.Entities
 
         public readonly async IAsyncEnumerable<TResult> ComputeAsync<T1, TResult>(ForEachSpanWithResultAsync<T1, TResult> i_action, int i_maxParallelism = 2)
         {
-            Bitfield128 include = Bitfield128.Zero;
+            Bitmask128 include = Bitmask128.Zero;
             include = include.Combine(m_storage.GetTypeMask(typeof(T1)));
 
             foreach (Table table in m_tables)
@@ -353,7 +353,7 @@ namespace Massini.Core.Entities
 
         public readonly async IAsyncEnumerable<TResult> ComputeAsync<T1, T2, TResult>(ForEachSpanWithResultAsync<T1, T2, TResult> i_action, int i_maxParallelism = 2)
         {
-            Bitfield128 include = Bitfield128.Zero;
+            Bitmask128 include = Bitmask128.Zero;
             include = include.Combine(m_storage.GetTypeMask(typeof(T1)));
             include = include.Combine(m_storage.GetTypeMask(typeof(T2)));
 
@@ -383,7 +383,7 @@ namespace Massini.Core.Entities
 
         public readonly async IAsyncEnumerable<TResult> ComputeAsync<TParams, T1, TResult>(TParams i_params, ForEachSpanWithResultAndParamsAsync<TParams, T1, TResult> i_action, int i_maxParallelism = 2)
         {
-            Bitfield128 include = Bitfield128.Zero;
+            Bitmask128 include = Bitmask128.Zero;
             include = include.Combine(m_storage.GetTypeMask(typeof(T1)));
 
             foreach (Table table in m_tables)
@@ -407,7 +407,7 @@ namespace Massini.Core.Entities
 
         public readonly async IAsyncEnumerable<TResult> ComputeAsync<TParams, T1, T2, TResult>(TParams i_params, ForEachSpanWithResultAndParamsAsync<TParams, T1, T2, TResult> i_action, int i_maxParallelism = 2)
         {
-            Bitfield128 include = Bitfield128.Zero;
+            Bitmask128 include = Bitmask128.Zero;
             include = include.Combine(m_storage.GetTypeMask(typeof(T1)));
             include = include.Combine(m_storage.GetTypeMask(typeof(T2)));
 
@@ -464,7 +464,7 @@ namespace Massini.Core.Entities
     {
         public IEnumerable<(Entity Entity, T1? Component1)> Enum<T1>()
         {
-            Bitfield128 include = Bitfield128.Zero;
+            Bitmask128 include = Bitmask128.Zero;
             include = include.Combine(m_storage.GetTypeMask(typeof(T1)));
 
             foreach (Table table in m_tables)
@@ -483,7 +483,7 @@ namespace Massini.Core.Entities
 
         public IEnumerable<(Entity Entity, T1? Component1, T2? Component2)> Enum<T1, T2>()
         {
-            Bitfield128 include = Bitfield128.Zero;
+            Bitmask128 include = Bitmask128.Zero;
             include = include.Combine(m_storage.GetTypeMask(typeof(T1)));
             include = include.Combine(m_storage.GetTypeMask(typeof(T2)));
 

@@ -24,9 +24,13 @@
   </Folder> 
   <Folder Name="/Source/Flamet/">
     <Project Path="Source/Flamet/Massini.Flamet2/Massini.Flamet2.csproj" />
-    <Project Path="Source/Flamet/Massini.Flamet3/Massini.Flamet3.csproj" />
     <Project Path="Source\Flamet\Massini.Flamet.Sugar\Massini.Flamet.Sugar.csproj" />
     <Project Path="Source\Flamet\Massini.Flamet\Massini.Flamet.csproj" />
+  </Folder>
+  <Folder Name="/Source/Libs/">
+    <Project Path="Source/Libs/Massini.Libs.Core/Massini.Libs.Core.csproj" />
+    <Project Path="Source/Libs/Massini.Libs.DOST/Massini.Libs.DOST.csproj" />
+    <Project Path="Source/Libs/Massini.Libs.SAL/Massini.Libs.SAL.csproj" />
   </Folder>
   <Folder Name="/Source/Tools/">
     <Project Path="Source/Tools/Massini.Tools.SLArchitect/Massini.Tools.SLArchitect.csproj" />
@@ -36,6 +40,8 @@
   </Folder>
   <Folder Name="/Samples/">
     <Project Path="Samples/Massini.Flamet.HelloTriangle/Massini.Flamet.HelloTriangle.csproj" />
+    <Project Path="Samples/Samples.Common.Raylib/Samples.Common.Raylib.csproj" />
+    <Project Path="Samples/Samples.ECS/Samples.ECS.csproj" />
   </Folder>
   <Folder Name="/Solution Items/">
     <File Path="nuget.ps1" />

@@ -12,6 +12,6 @@ namespace Massini.Flamet2.Api.Level1.Classes
         public required uint DeviceId { get; init; }
         public required AdapterType AdapterType { get; init; }
         public required FeatureLevel FeatureLevel { get; init; }
-        public required AdapterFeatures Features { get; init; }
+        public required AdapterAdditionalFeatures AdditionalFeatures { get; init; }
     }
 }

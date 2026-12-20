@@ -24,7 +24,7 @@ namespace Massini.Flamet2.Impl.Classes
                 p_features = new InstanceFeatures()
                 {
                     p_debugUtils = i_createParams.p_enableDebugMode,
-                    p_surface = i_createParams.p_enableSwapchain,
+                    p_headlessMode = i_createParams.p_headlessMode,
                 },
             });
 
@@ -90,116 +90,46 @@ namespace Massini.Flamet2.Impl.Classes
                 offset += (int)queueFamilyProperties[i].queueCount;
             }
 
-            // Prepare extensions list.
-
-            List<HeapString> extensionNamesNativeStringsList = [];
-
-            // Optional extensions.
-            if (i_createParams.p_enableSwapchain)
-            {
-                extensionNamesNativeStringsList.AddRange(HeapString.CreateUTF8(Vk.VK_KHR_SWAPCHAIN));
-            }
-
-            // Level 1 extensions.
-
-            // TODO: Update api to reflect to new level style api using features instead of some extensions.
-
-            extensionNamesNativeStringsList.AddRange(HeapString.CreateUTF8(Vk.VK_EXT_SHADER_OBJECT));
-            extensionNamesNativeStringsList.AddRange(HeapString.CreateUTF8(Vk.VK_EXT_EXTENDED_DYNAMIC_STATE));
-            extensionNamesNativeStringsList.AddRange(HeapString.CreateUTF8(Vk.VK_EXT_EXTENDED_DYNAMIC_STATE_2));
-            extensionNamesNativeStringsList.AddRange(HeapString.CreateUTF8(Vk.VK_EXT_EXTENDED_DYNAMIC_STATE_3));
-            extensionNamesNativeStringsList.AddRange(HeapString.CreateUTF8(Vk.VK_EXT_VERTEX_INPUT_DYNAMIC_STATE));
-
-            VkPhysicalDeviceVertexInputDynamicStateFeaturesEXT deviceVertexInputDynamicStateFeatures = new()
-            {
-                sType = VkStructureType.VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VERTEX_INPUT_DYNAMIC_STATE_FEATURES_EXT,
-                pNext = null,
-                vertexInputDynamicState = Vk.VK_TRUE,
-            };
+            // Setup levels.
             
             VkPhysicalDeviceExtendedDynamicStateFeaturesEXT deviceExtendedDynamicStateFeatures = new()
             {
                 sType = VkStructureType.VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_FEATURES_EXT,
-                pNext = &deviceVertexInputDynamicStateFeatures,
-                extendedDynamicState = Vk.VK_TRUE,
+                pNext = null,
             };
 
             VkPhysicalDeviceExtendedDynamicState2FeaturesEXT deviceExtendedDynamicState2Features = new()
             {
                 sType = VkStructureType.VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_2_FEATURES_EXT,
                 pNext = &deviceExtendedDynamicStateFeatures,
-                extendedDynamicState2 = Vk.VK_TRUE,
-                extendedDynamicState2LogicOp = Vk.VK_TRUE,
-                extendedDynamicState2PatchControlPoints = Vk.VK_TRUE,
             };
 
             VkPhysicalDeviceExtendedDynamicState3FeaturesEXT deviceExtendedDynamicState3Features = new()
             {
                 sType = VkStructureType.VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_EXTENDED_DYNAMIC_STATE_3_FEATURES_EXT,
                 pNext = &deviceExtendedDynamicState2Features,
-                extendedDynamicState3AlphaToCoverageEnable = Vk.VK_TRUE,
-                extendedDynamicState3ColorBlendEnable = Vk.VK_TRUE,
-                extendedDynamicState3ColorBlendEquation = Vk.VK_TRUE,
-                extendedDynamicState3ColorWriteMask = Vk.VK_TRUE,
-                extendedDynamicState3DepthClampEnable = Vk.VK_TRUE,
-                extendedDynamicState3DepthClipEnable = Vk.VK_TRUE,
-                extendedDynamicState3LogicOpEnable = Vk.VK_TRUE,
-                extendedDynamicState3RasterizationSamples = Vk.VK_TRUE,
-                extendedDynamicState3SampleMask = Vk.VK_TRUE,
-                extendedDynamicState3PolygonMode = Vk.VK_TRUE,
-            };
-            
-            VkPhysicalDeviceShaderObjectFeaturesEXT shaderObjectFeatures = new()
-            {
-                sType = VkStructureType.VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_OBJECT_FEATURES_EXT,
-                pNext = &deviceExtendedDynamicState3Features,
-                shaderObject = Vk.VK_TRUE,
-            };
-
-            // Device features.
-
-            VkPhysicalDeviceVulkan14Features deviceVulkan14Features = new()
-            {
-                sType = VkStructureType.VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_4_FEATURES,
-                pNext = &shaderObjectFeatures,
-                pushDescriptor = Vk.VK_TRUE,
-                maintenance5 = Vk.VK_TRUE,
             };
 
             VkPhysicalDeviceVulkan13Features deviceVulkan13Features = new()
             {
                 sType = VkStructureType.VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_3_FEATURES,
-                pNext = &deviceVulkan14Features,
-                dynamicRendering = Vk.VK_TRUE,
-                synchronization2 = Vk.VK_TRUE,
+                pNext = &deviceExtendedDynamicState3Features,
             };
 
             VkPhysicalDeviceVulkan12Features deviceVulkan12Features = new()
             {
                 sType = VkStructureType.VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_2_FEATURES,
                 pNext = &deviceVulkan13Features,
-                timelineSemaphore = Vk.VK_TRUE,
-                bufferDeviceAddress = Vk.VK_TRUE,
             };
 
             VkPhysicalDeviceVulkan11Features deviceVulkan11Features = new()
             {
                 sType = VkStructureType.VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_VULKAN_1_1_FEATURES,
                 pNext = &deviceVulkan12Features,
-                shaderDrawParameters = Vk.VK_TRUE,
             };
 
-            AdapterInfo adapterInfo = m_adapter.GetInfo();
-            
             VkPhysicalDeviceFeatures deviceFeatures = new()
             {
-                fillModeNonSolid = adapterInfo.Features.FillModeNonSolid ? Vk.VK_TRUE : Vk.VK_FALSE,
-                depthClamp = adapterInfo.Features.DepthClamp ? Vk.VK_TRUE : Vk.VK_FALSE,
-                fragmentStoresAndAtomics = adapterInfo.Features.FragmentStoresAndAtomics ? Vk.VK_TRUE : Vk.VK_FALSE,
-                samplerAnisotropy = adapterInfo.Features.SamplerAnisotropy ? Vk.VK_TRUE : Vk.VK_FALSE,
-                wideLines = adapterInfo.Features.WideLines ? Vk.VK_TRUE : Vk.VK_FALSE,
-                shaderInt64 = Vk.VK_TRUE,
-                shaderFloat64 = Vk.VK_TRUE,
             };
 
             VkPhysicalDeviceFeatures2 deviceFeatures2 = new()
@@ -208,9 +138,49 @@ namespace Massini.Flamet2.Impl.Classes
                 pNext = &deviceVulkan11Features,
                 features = deviceFeatures,
             };
+            
+            AdapterLevelFeatures adapterFeatures = new AdapterLevelFeatures()
+            {
+                p_extensions = [],
+                p_ptr_properties2 = null,
+                p_ptr_features2 = &deviceFeatures2,
+                p_ptr_vulkan11Features = &deviceVulkan11Features,
+                p_ptr_vulkan12Features = &deviceVulkan12Features,
+                p_ptr_vulkan13Features = &deviceVulkan13Features,
+                p_ptr_vulkan14Features = null,
+                p_ptr_extendedDynamicStateFeatures = &deviceExtendedDynamicStateFeatures,
+                p_ptr_extendedDynamicState2Features = &deviceExtendedDynamicState2Features,
+                p_ptr_extendedDynamicState3Features = &deviceExtendedDynamicState3Features,
+            };
+            
+            // Level 1.
+            IntSharedFuncs.EnableLevel1(ref adapterFeatures);
 
+            // Additional features.
+            AdapterInfo adapterInfo = m_adapter.GetInfo();
+
+            deviceFeatures.fillModeNonSolid = adapterInfo.AdditionalFeatures.FillModeNonSolid ? Vk.VK_TRUE : Vk.VK_FALSE;
+            deviceFeatures.depthClamp = adapterInfo.AdditionalFeatures.DepthClamp ? Vk.VK_TRUE : Vk.VK_FALSE;
+            deviceFeatures.fragmentStoresAndAtomics = adapterInfo.AdditionalFeatures.FragmentStoresAndAtomics ? Vk.VK_TRUE : Vk.VK_FALSE;
+            deviceFeatures.samplerAnisotropy = adapterInfo.AdditionalFeatures.SamplerAnisotropy ? Vk.VK_TRUE : Vk.VK_FALSE;
+            deviceFeatures.wideLines = adapterInfo.AdditionalFeatures.WideLines ? Vk.VK_TRUE : Vk.VK_FALSE;
+            deviceFeatures.shaderInt64 = adapterInfo.AdditionalFeatures.ShaderInt64 ? Vk.VK_TRUE : Vk.VK_FALSE;
+            deviceFeatures.shaderFloat64 = adapterInfo.AdditionalFeatures.ShaderFloat64 ? Vk.VK_TRUE : Vk.VK_FALSE;
+            
+            // Setup extensions.
+            List<HeapString> extensionNamesNativeStringsList = [];
+            foreach (string extensionName in adapterFeatures.p_extensions)
+            {
+                extensionNamesNativeStringsList.AddRange(HeapString.CreateUTF8(extensionName));
+            }
+            
+            // Optional extensions.
+            if (!i_createParams.p_headlessMode)
+            {
+                extensionNamesNativeStringsList.AddRange(HeapString.CreateUTF8(Vk.VK_KHR_SWAPCHAIN));
+            }
+            
             // Create device.
-
             VkDevice_T* device = null;
             fixed (VkDeviceQueueCreateInfo* vkDeviceQueueCreateInfosPtr = vkDeviceQueueCreateInfos)
             {
@@ -246,30 +216,8 @@ namespace Massini.Flamet2.Impl.Classes
             // Import extension functions.
             m_deviceFunctionTable = new DeviceFunctionTable();  
 
-            // Import level 1 functions.
-
-            m_deviceFunctionTable.GetProcAddrCmdBeginRenderingKHR(m_ptr_device);
-            m_deviceFunctionTable.GetProcAddrCmdEndRenderingKHR(m_ptr_device);
-            m_deviceFunctionTable.GetProcAddrGetSemaphoreCounterValueKHR(m_ptr_device);
-            m_deviceFunctionTable.GetProcAddrWaitSemaphoresKHR(m_ptr_device);
-            m_deviceFunctionTable.GetProcAddrCmdSetScissorWithCountEXT(m_ptr_device);
-            m_deviceFunctionTable.GetProcAddrCmdSetViewportWithCountEXT(m_ptr_device);
-            m_deviceFunctionTable.GetProcAddrCmdBindVertexBuffers2EXT(m_ptr_device);
-            m_deviceFunctionTable.GetProcAddrCmdPushDescriptorSetKHR(m_ptr_device);
-            m_deviceFunctionTable.GetProcAddrCreateShadersExt(m_ptr_device);
-            m_deviceFunctionTable.GetProcAddrDestroyShaderExt(m_ptr_device);
-            m_deviceFunctionTable.GetProcAddrCmdBindShadersExt(m_ptr_device);
-            m_deviceFunctionTable.GetProcAddrCmdSetPolygonModeExt(m_ptr_device);
-            m_deviceFunctionTable.GetProcAddrCmdSetRasterizationSamplesExt(m_ptr_device);
-            m_deviceFunctionTable.GetProcAddrCmdSetSampleMaskExt(m_ptr_device);
-            m_deviceFunctionTable.GetProcAddrCmdSetDepthClampEnableExt(m_ptr_device);
-            m_deviceFunctionTable.GetProcAddrCmdSetLogicOpExt(m_ptr_device);
-            m_deviceFunctionTable.GetProcAddrCmdSetLogicOpEnableExt(m_ptr_device);
-            m_deviceFunctionTable.GetProcAddrCmdSetVertexInputExt(m_ptr_device);
-            m_deviceFunctionTable.GetProcAddrCmdSetColorBlendEnableExt(m_ptr_device);
-            m_deviceFunctionTable.GetProcAddrCmdSetColorBlendEquationExt(m_ptr_device);
-            m_deviceFunctionTable.GetProcAddrCmdSetColorWriteMaskExt(m_ptr_device);
-            m_deviceFunctionTable.GetProcAddrCmdSetAlphaToCoverageEnableExt(m_ptr_device);
+            // Import level functions.
+            IntSharedFuncs.ImportLevel1Functions(m_ptr_device, m_deviceFunctionTable);
 
             // Setup lanes.
             m_lanes = [];

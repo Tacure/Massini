@@ -20,7 +20,12 @@ namespace Massini.Bindings.Vulkan.Loader
 
         public override IReadOnlyList<string> GetDirectories(OS i_os, Architecture i_architecture)
         {
-            return [];
+            return (i_os, i_architecture) switch
+            {
+                (OS.Windows, Architecture.X64) => [Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "runtimes/win-x64/native/")],
+                (OS.Linux, Architecture.X64) => [],
+                _ => throw new Exception($"Unsupported operating system architecture {i_os} {i_architecture}")
+            };
         }
     }   
 }
