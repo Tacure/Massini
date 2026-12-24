@@ -6,7 +6,7 @@ namespace Massini.Libs.DOST
 {
     public sealed class Entity : IResettable
     {
-        public Rid Id => m_id;
+        public Uid Id => m_id;
         
         public Scene Scene => m_scene;
         
@@ -18,7 +18,7 @@ namespace Massini.Libs.DOST
         
         public void TryReset()
         {
-            m_id = Rid.Zero;
+            m_id = Uid.Zero;
             m_scene = null;
             table = null;
             m_parent = null;
@@ -35,7 +35,7 @@ namespace Massini.Libs.DOST
             
         }
 
-        internal void SetParent(Entity i_entity)
+        internal void SetParent(Entity? i_entity)
         {
             m_parent = i_entity;
         }
@@ -70,7 +70,7 @@ namespace Massini.Libs.DOST
             return table;
         }
         
-        internal void Setup(Rid i_id, Scene i_scene)
+        internal void Setup(Uid i_id, Scene i_scene)
         {
             m_id = i_id;
             m_scene = i_scene;
@@ -78,16 +78,18 @@ namespace Massini.Libs.DOST
 
         internal void Invalidate()
         {
-            m_id = Rid.Zero;
+            m_row = -1;
             m_scene = null;
+            m_parent = null;
+            m_children.Clear();
             table = null;
         }
 
-        private Rid m_id;
+        private Uid m_id;
         private int m_row;
         private Scene? m_scene;
         private Table? table;
         private Entity? m_parent = null;
-        private readonly OrderedDictionary<Rid, Entity> m_children = [];
+        private readonly OrderedDictionary<Uid, Entity> m_children = [];
     }   
 }

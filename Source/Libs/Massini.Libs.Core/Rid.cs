@@ -4,7 +4,7 @@ using System.Diagnostics.CodeAnalysis;
 namespace Massini.Libs.Core
 {
     /// <summary>
-    /// Runtime unique id.
+    /// Runtime Unique Identifier.
     /// </summary>
     public readonly struct Rid(ulong i_id) : IEquatable<Rid>
     {

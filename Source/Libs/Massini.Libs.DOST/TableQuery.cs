@@ -4,13 +4,13 @@ namespace Massini.Libs.DOST
 {
     public readonly partial struct TableQuery
     {
-        public TableQuery WithNone<T>()
+        public TableQuery Without<T>()
             where T : IComponent
         {
             return new TableQuery(m_scene, m_tables, m_exclude.Combine(m_scene.GetTypeMask(typeof(T))), m_includeSome);
         }
 
-        public TableQuery WithNone<T1, T2>()
+        public TableQuery Without<T1, T2>()
             where T1 : IComponent
             where T2 : IComponent
         {
@@ -20,13 +20,13 @@ namespace Massini.Libs.DOST
             return new TableQuery(m_scene, m_tables, exclude, m_includeSome);
         }
 
-        public TableQuery WhereHasSome<T>()
+        public TableQuery WithSome<T>()
             where T : IComponent
         {
             return new TableQuery(m_scene, m_tables, m_exclude, m_includeSome.Combine(m_scene.GetTypeMask(typeof(T))));
         }
 
-        public TableQuery WhereHasSome<T1, T2>()
+        public TableQuery WithSome<T1, T2>()
             where T1 : IComponent
             where T2 : IComponent
         {
@@ -60,7 +60,7 @@ namespace Massini.Libs.DOST
 
     public readonly partial struct TableQuery
     {
-        public IEnumerable<(Memory<Entity> Entities, Memory<T1?> Column1)> Enum<T1>()
+        public IEnumerable<(Memory<Entity> Entities, Memory<T1?> Column1)> Pick<T1>()
             where T1 : IComponent
         {
             Bitmask128 include = Bitmask128.Zero;
@@ -76,7 +76,7 @@ namespace Massini.Libs.DOST
             }
         }
         
-        public IEnumerable<(Memory<Entity> Entities, Memory<T1?> Column1, Memory<T2?> Column2)> Enum<T1, T2>()
+        public IEnumerable<(Memory<Entity> Entities, Memory<T1?> Column1, Memory<T2?> Column2)> Pick<T1, T2>()
             where T1 : IComponent
             where T2 : IComponent
         {
@@ -92,6 +92,28 @@ namespace Massini.Libs.DOST
                 Memory<T1?> column1 = table.GetColumnAsMemory<T1>();
                 Memory<T2?> column2 = table.GetColumnAsMemory<T2>();
                 yield return (entities, column1, column2);
+            }
+        }
+
+        public IEnumerable<(Memory<Entity> Entities, Memory<T1?> Column1, Memory<T2?> Column2, Memory<T3?> Column3)>Pick<T1, T2, T3>()
+            where T1 : IComponent
+            where T2 : IComponent
+            where T3 : IComponent
+        {
+            Bitmask128 include = Bitmask128.Zero;
+            include = include.Combine(m_scene.GetTypeMask(typeof(T1)));
+            include = include.Combine(m_scene.GetTypeMask(typeof(T2)));
+            include = include.Combine(m_scene.GetTypeMask(typeof(T3)));
+            
+            foreach (Table table in m_tables)
+            {
+                if (!CheckTableAgainstRules(include, table)) continue;
+
+                Memory<Entity> entities = table.GetEntitiesAsMemory();
+                Memory<T1?> column1 = table.GetColumnAsMemory<T1>();
+                Memory<T2?> column2 = table.GetColumnAsMemory<T2>();
+                Memory<T3?> column3 = table.GetColumnAsMemory<T3>();
+                yield return (entities, column1, column2, column3);
             }
         }
     }

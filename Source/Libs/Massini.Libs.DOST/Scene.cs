@@ -1,4 +1,5 @@
 ﻿
+using System.Diagnostics.CodeAnalysis;
 using Massini.Libs.Core;
 
 namespace Massini.Libs.DOST
@@ -8,15 +9,29 @@ namespace Massini.Libs.DOST
     /// </summary>
     public class Scene
     {
+        /// <summary>
+        /// Creates an empty Scene.
+        /// </summary>
         public Scene()
         {
             // Create default table.
             m_archetypes[Bitmask128.Zero] = new Table(this, [], Bitmask128.Zero);
         }
      
+        /// <summary>
+        /// The root Entity or null if the Scene is empty.
+        /// </summary>
         public Entity? Root => m_root;
         
-        public Entity AddEntity(Table i_table, Entity? i_parent = null)
+        /// <summary>
+        /// Creates a new Entity.
+        /// </summary>
+        /// <param name="i_table">The table this Entity will be added to.</param>
+        /// <param name="i_id">Entity id.</param>
+        /// <param name="i_parent">A valid parent Entity or null if the Scene is empty.</param>
+        /// <returns></returns>
+        /// <exception cref="InvalidOperationException"></exception>
+        public Entity CreateEntity(Table i_table, Uid i_id, Entity? i_parent = null)
         {
             if (i_parent == null && m_root != null)
             {
@@ -24,7 +39,7 @@ namespace Massini.Libs.DOST
             }
             
             // Create entity.
-            Rid id = Rid.NewId();
+            Uid id = i_id;
             Entity entity = new();
             entity.Setup(id, this);
             m_entities[id] = entity;
@@ -50,47 +65,108 @@ namespace Massini.Libs.DOST
             return entity;
         }
 
+        /// <summary>
+        /// Removes an Entity and all its children.
+        /// </summary>
+        /// <param name="i_entity">The Entity that will be removed.</param>
         public void RemoveEntity(Entity i_entity)
         {
-            // If it's the root.
-            if (i_entity == m_root)
+            void Unregister(Entity i_entity)
             {
-                // If the root is the only node just remove it.
-                if (m_entities.Count == 1)
-                {
-                    m_root = null;
-                    m_entities.Clear();
-                }
-                // Can't remove the root if it has children.
-                else
-                {
-                    throw new InvalidOperationException("Can't remove root if it has children.");
-                }
+                i_entity.LeaveTree();
+                m_entities.Remove(i_entity.Id);
+                i_entity.Table.Remove(i_entity);
+                i_entity.Invalidate();
             }
-            // If it's a child.
-            else
+
+            Entity? parent = i_entity.Parent;
+            
+            foreach (var entity in Tree(i_entity).EnumTopBottom())
             {
-                i_entity.Parent!.UnsetChild(i_entity);
-                foreach (Entity child in i_entity.Children)
-                {
-                    child.SetParent(i_entity.Parent);
-                    i_entity.Parent.SetChild(child);
-                }
+                Unregister(entity);
+            }
+
+            parent?.UnsetChild(i_entity);
+
+            if (m_entities.Count == 0)
+            {
+                m_root = null;
+            }
+        }
+
+        /// <summary>
+        /// Changes the Entity parent.
+        /// </summary>
+        /// <param name="i_entity">The Entity which Parent is going to change.</param>
+        /// <param name="i_parent">The new parent or null if its going to replace the root.</param>
+        public bool MoveEntity(Entity i_entity, Entity? i_parent)
+        {
+            // An Entity can't be a parent of itself.
+            if (i_entity == i_parent) return false;
+            
+            // If we are replacing the root.
+            if (i_parent == null && m_root != null)
+            {
+                m_root.SetParent(i_entity);
+                i_entity.SetChild(m_root);
+                i_entity.SetParent(null);
+                m_root = i_entity;
+                return true;
             }
             
-            i_entity.LeaveTree();
-            i_entity.Table.Remove(i_entity);
-            i_entity.Invalidate();
+            // Check the parent isn't null.
+            if (i_parent == null)
+            {
+                return false;
+            }
+            
+            // Check the entity isn't the root.
+            if (i_entity.Parent == null)
+            {
+                return false;
+            }
+            
+            // Check new parent isn't a child.
+            if (Tree(i_entity).EnumBottomTop().Any(child => child == i_parent))
+            {
+                return false;
+            }
+            
+            // Update relationships.
+            i_entity.Parent.UnsetChild(i_entity);
+            i_entity.SetParent(i_parent);
+            i_parent.SetChild(i_entity);
+            return true;
         }
         
-        public TableQuery TQuery()
+        public bool TryGetEntity(EntityRef i_entityRef, [NotNullWhen(true)] out Entity? i_entity)
+        {
+            return m_entities.TryGetValue(i_entityRef.Uid, out i_entity);
+        }
+        
+        /// <summary>
+        /// Creates a Table Query.
+        /// </summary>
+        public TableQuery Query()
         {
             return new TableQuery(this, m_archetypes.Values, Bitmask128.Zero, Bitmask128.Zero);
         }
 
-        public EntityQuery EQuery()
+        /// <summary>
+        /// Creates a Tree Enumerator.
+        /// </summary>
+        public TreeEnumerator Tree()
         {
-            return new EntityQuery(this);
+            return new TreeEnumerator(Root);
+        }
+
+        /// <summary>
+        /// Creates a Tree Enumerator.
+        /// </summary>
+        /// <param name="i_root">The Entity that will be used as the root of this enumeration.</param>
+        public TreeEnumerator Tree(Entity i_root)
+        {
+            return new TreeEnumerator(i_root);
         }
         
         public Bitmask128 GetTypeMask(Type i_type)
@@ -162,7 +238,7 @@ namespace Massini.Libs.DOST
         private int m_nextBit = 0;
         
         // Tree.
-        private readonly Dictionary<Rid, Entity> m_entities = [];
+        private readonly Dictionary<Uid, Entity> m_entities = [];
         private Entity? m_root = null;
     }   
 }

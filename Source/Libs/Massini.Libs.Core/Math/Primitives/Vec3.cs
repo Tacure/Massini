@@ -608,22 +608,23 @@ namespace Massini.Libs.Core.Math.Primitives
             /// <summary>
             /// Move towards a target.
             /// </summary>
+            /// <param name="i_start">The starting point.</param>
             /// <param name="i_target">The target point.</param>
             /// <param name="i_delta">Positive distance delta. Negative values are clamped to zero.</param>
             /// <param name="o_distance">The distance between the result point and the target.</param>
-            /// <returns>The new position or this vector if is equal to the target.</returns>
-            public static Vec3<T> MoveTowards(Vec3<T> i_vector, Vec3<T> i_target, T i_delta, out T o_distance)
+            /// <returns>The new position or the start vector if is equal to the target.</returns>
+            public static Vec3<T> MoveTowards(Vec3<T> i_start, Vec3<T> i_target, T i_delta, out T o_distance)
             {
-                if (i_vector == i_target)
+                if (i_start == i_target)
                 {
                     o_distance = T.Zero;
-                    return i_vector;
+                    return i_start;
                 }
 
                 i_delta = Math<T>.Max(T.Zero, i_delta);
-                Line3D<T> line = Line3D<T>.CreateLineFromPoints(i_vector, i_target);
+                Line3D<T> line = Line3D<T>.CreateLineFromPoints(i_start, i_target);
                 Vec3<T> newPos = Line3D<T>.GetPointAlongLine(line, i_delta);
-                T dist = Distance(newPos, i_target);
+                T dist = Vec3<T>.Distance(newPos, i_target);
 
                 // Check if the step is greater than the distance to the target
                 // or if the current point is already at the target (distance is zero).

@@ -51,5 +51,6 @@
     <File Path="nuget.sh" />
     <File Path="README.md" />
     <File Path=".gitignore" />
+    <File Path="TODO.md" />
   </Folder>
 </Solution>

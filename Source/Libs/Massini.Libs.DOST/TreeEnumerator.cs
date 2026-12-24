@@ -1,32 +1,38 @@
 ﻿
 namespace Massini.Libs.DOST
 {
-    public readonly struct EntityQuery
+    public readonly struct TreeEnumerator
     {
-        public IEnumerable<Entity> Enum()
+        /// <summary>
+        /// Traverse left to right, from bottom to top.
+        /// </summary>
+        public IEnumerable<Entity> EnumBottomTop()
         {
-            if (m_scene.Root == null) yield break;
-            foreach (Entity node in EnumTree(m_scene.Root))
+            if (m_root == null) yield break;
+            foreach (Entity node in EnumTree(m_root))
             {
                 yield return node;
             }
         }
         
-        public IEnumerable<Entity> EnumReverse()
+        /// <summary>
+        /// Traverse left to right, from top to bottom.
+        /// </summary>
+        public IEnumerable<Entity> EnumTopBottom()
         {
-            if (m_scene.Root == null) yield break;
-            foreach (var node in EnumTreeReverse(m_scene.Root))
+            if (m_root == null) yield break;
+            foreach (var node in EnumTreeReverse(m_root))
             {
                 yield return node;
             }
         }
         
-        internal EntityQuery(Scene i_scene)
+        internal TreeEnumerator(Entity? i_root)
         {
-            m_scene = i_scene;
+            m_root = i_root;
         }
 
-        private readonly Scene m_scene;
+        private readonly Entity? m_root;
 
         private static IEnumerable<Entity> EnumTree(Entity i_node)
         {
